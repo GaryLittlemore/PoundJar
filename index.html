@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+    
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#172b4d">
+<title>£1 Coin Jar</title>
+<style>
+:root{--navy:#172b4d;--blue:#315b91;--pale:#eef4fb;--gold:#e8b84d;--ink:#1e293b;--muted:#64748b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(145deg,#f4f7fb,#e6edf6);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);padding:24px}
+main{max-width:960px;margin:0 auto}
+header{text-align:center;margin:10px 0 26px}
+h1{margin:0;color:var(--navy);font-size:clamp(1.8rem,4vw,2.6rem)}
+header p{margin:8px 0;color:var(--muted)}
+.dashboard{display:grid;grid-template-columns:minmax(240px,1fr) minmax(280px,1.15fr);gap:22px;align-items:stretch}
+.panel{background:white;border:1px solid #dbe4ef;border-radius:22px;padding:22px;box-shadow:0 12px 32px #243b5310}
+.jar-panel{display:flex;flex-direction:column;align-items:center}
+.jar-title{font-weight:700;color:var(--navy);margin-bottom:12px}
+.jar-wrap{height:390px;width:190px;position:relative;margin:4px auto 14px}
+.jar{position:absolute;inset:15px 10px 8px;border:7px solid #a9c2d9;border-top:0;border-radius:12px 12px 34px 34px;background:linear-gradient(90deg,#d9e9f5aa,#ffffff55 35%,#c4dced55);overflow:hidden;box-shadow:inset 8px 0 12px #fff9,inset -8px 0 12px #7299b522}
+.jar:before{content:"";position:absolute;left:-5px;right:-5px;top:0;height:18px;border:6px solid #a9c2d9;border-radius:9px;background:#d9e9f5}
+.jar-fill{position:absolute;bottom:0;left:0;right:0;height:0%;background:linear-gradient(180deg,#f7d77e,#e9b744);transition:height .45s ease;opacity:.88}
+.coins{position:absolute;inset:0;display:flex;flex-wrap:wrap-reverse;align-content:flex-start;align-items:flex-end;justify-content:center;gap:3px;padding:12px 7px 7px;overflow:hidden}
+.coin{width:25px;height:25px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0b8,#d9a52f 68%,#a97918);border:2px solid #bd8a22;box-shadow:0 1px 2px #694b1744;flex:0 0 auto;display:grid;place-items:center;color:#8b641b;font-size:9px;font-weight:800}
+.jar-mark{position:absolute;right:-2px;bottom:24px;color:#55738d;font-size:11px;writing-mode:vertical-rl;letter-spacing:2px}
+.jar-caption{font-size:13px;color:var(--muted);text-align:center}
+.amount{font-size:2.1rem;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+.progress{width:100%;height:9px;background:#e8eef5;border-radius:99px;overflow:hidden;margin:10px 0 5px}
+.progress>div{height:100%;width:0;background:var(--blue);border-radius:99px;transition:width .3s}
+.progress-label{font-size:12px;color:var(--muted)}
+.controls{display:flex;flex-direction:column;gap:14px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--pale);padding:14px;border-radius:14px}
+.stat span{display:block;color:var(--muted);font-size:12px}
+.stat strong{display:block;color:var(--navy);font-size:1.35rem;margin-top:3px}
+button{border:0;border-radius:13px;padding:14px 16px;font:inherit;font-weight:700;cursor:pointer;transition:transform .12s,opacity .12s}
+button:active{transform:scale(.98)}
+.primary{background:var(--navy);color:white}
+.secondary{background:#eaf0f7;color:var(--navy)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.button-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin:0}
+.history-panel{margin-top:22px}
+.history-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h2{font-size:1.1rem;color:var(--navy);margin:0}
+.history{margin-top:12px;max-height:190px;overflow:auto}
+.entry{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid #edf1f5;font-size:14px}
+.entry:last-child{border:0}
+.empty{color:var(--muted);font-size:14px;padding:14px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;margin:20px 0}
+@media(max-width:680px){body{padding:14px}.dashboard{grid-template-columns:1fr}.jar-wrap{height:330px}.history-panel{margin-top:14px}.panel{padding:18px}}
+</style>
+</head>
+
+<body>
+<main>
+<header>
+<h1>My £1 Coin Jar</h1>
+<p>A simple way to watch your savings grow, one pound at a time.</p>
+</header>
+
+<section class="dashboard">
+<div class="panel jar-panel">
+<div class="jar-title">Your coin jar</div>
+<div class="jar-wrap" aria-label="Visual coin jar">
+  <div class="jar"><div class="jar-fill" id="jarFill"></div><div class="coins" id="coins"></div></div>
+  <div class="jar-mark">SAVINGS</div>
+</div>
+<div class="amount" id="total">£0.00</div>
+<div class="jar-caption" id="coinCount">0 £1 coins in your jar</div>
+<div class="progress"><div id="progressFill"></div></div>
+<div class="progress-label" id="progressLabel">0% of your jar target</div>
+</div>
+<div class="panel controls">
+<h2>Savings overview</h2>
+<div class="stat-grid">
+ <div class="stat"><span>Total saved</span><strong id="savedStat">£0.00</strong></div>
+ <div class="stat"><span>£1 coins added</span><strong id="countStat">0</strong></div>
+</div>
+<div>
+ <label for="target" style="font-size:13px;font-weight:700;color:var(--navy)">Jar target (£)</label>
+ <input id="target" type="number" min="1" step="1" value="100" style="width:100%;margin-top:7px;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit">
+</div>
+<button class="primary" id="addCoin">＋ Add £1 coin to jar</button>
+<div class="button-row">
+ <button class="secondary" id="removeCoin">Remove £1 coin</button>
+ <button class="secondary" id="reset">Empty jar</button>
+</div>
+<p class="note">Each tap on “Add £1 coin” adds exactly £1 to your total. Your total and activity are saved in this browser, so they remain when you come back on the same device.</p>
+</div>
+</section>
+<section class="panel history-panel">
+<div class="history-head"><h2>Jar activity</h2><span class="progress-label" id="activityCount">0 entries</span></div>
+<div class="history" id="history"><div class="empty">Your deposits will appear here.</div></div>
+</section>
+<footer>Your savings tracker · Stored on this device</footer>
+</main>
+
+<script>
+const KEY='my-pound-coin-jar-v1';
+const $=id=>document.getElementById(id);
+let state={coins:0,history:[],target:100};
+try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&Number.isInteger(saved.coins)&&saved.coins>=0){state={...state,...saved};}}catch(e){}
+function money(n){return new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'}).format(n)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function addEntry(action){state.history.unshift({action,time:new Date().toISOString()});state.history=state.history.slice(0,100)}
+function render(){
+ const total=state.coins, target=Math.max(1,Number(state.target)||100), pct=Math.min(100,total/target*100);
+ $('total').textContent=money(total);$('savedStat').textContent=money(total);
+ $('coinCount').textContent=`${total} £1 ${total===1?'coin':'coins'} in your jar`;
+ $('countStat').textContent=total.toLocaleString('en-GB');
+ $('target').value=state.target;$('progressFill').style.width=pct+'%';
+ $('progressLabel').textContent=`${Math.round(pct)}% of your ${money(target)} jar target`;
+ $('jarFill').style.height=Math.min(100,total/target*100)+'%';
+ $('coins').innerHTML='';
+ // Keep the drawing light even when the saved total becomes large.
+ const shown=Math.min(total,120);
+ for(let i=0;i<shown;i++){const coin=document.createElement('div');coin.className='coin';coin.textContent='£1';$('coins').appendChild(coin)}
+ if(total>shown){const more=document.createElement('div');more.style.cssText='position:absolute;top:8px;left:0;right:0;text-align:center;font-size:11px;font-weight:700;color:#765514';more.textContent=`+${total-shown} more`;$('coins').appendChild(more)}
+ $('removeCoin').disabled=total===0;
+ $('activityCount').textContent=`${state.history.length} ${state.history.length===1?'entry':'entries'}`;
+ const history=$('history');history.innerHTML='';
+ if(!state.history.length){history.innerHTML='<div class="empty">Your deposits will appear here.</div>'}
+ else state.history.forEach(item=>{
+  const row=document.createElement('div');row.className='entry';
+  const left=document.createElement('span');left.textContent=item.action;
+  const right=document.createElement('span');right.style.color='#64748b';right.textContent=new Date(item.time).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'});
+  row.append(left,right);history.appendChild(row);
+ });
+}
+$('addCoin').addEventListener('click',()=>{state.coins++;addEntry('Added £1 coin · '+money(state.coins)+' total');save();render()});
+$('removeCoin').addEventListener('click',()=>{if(!state.coins)return;state.coins--;addEntry('Removed £1 coin · '+money(state.coins)+' total');save();render()});
+$('reset').addEventListener('click',()=>{if(!state.coins&&!state.history.length)return;if(confirm('Empty the jar and clear its activity?')){state.coins=0;state.history=[];save();render()}});
+$('target').addEventListener('change',e=>{state.target=Math.max(1,Math.floor(Number(e.target.value)||100));save();render()});
+render();
+</script>
+
+</body>
+
+</html>
